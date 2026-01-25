@@ -1,0 +1,40 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyd
+*.so
+
+# Distribution / packaging
+.Python
+build/
+dist/
+*.egg-info/
+
+# Environments
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Project files
+.idea/
+.vscode/
+
+# Logs and databases
+*.log
+*.sqlite
+/db.sqlite3
+
+# Test/Pytest cache
+.pytest_cache/
+
+# Coverage
+.coverage
+htmlcov/
+.nox/
+
+# OS-specific / miscellaneous
+.DS_Store
+Thumbs.db
