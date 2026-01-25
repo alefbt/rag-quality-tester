@@ -1,0 +1,157 @@
+# =============================================================================
+# ULVS - Prometheus Alert Rules
+# =============================================================================
+# Alerts for drift detection and operational monitoring.
+
+groups:
+  - name: ulvs_verification
+    interval: 30s
+    rules:
+      # =======================================================================
+      # Drift Detection
+      # =======================================================================
+      
+      # Alert when pass rate drops below threshold
+      - alert: ULVSPassRateDrift
+        expr: ulvs_pass_rate < 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: ulvs
+        annotations:
+          summary: "ULVS verification pass rate is low"
+          description: |
+            Pass rate has dropped to {{ $value | printf "%.2f" }} (below 80% threshold).
+            This may indicate model drift, data quality issues, or system problems.
+            
+            Investigate recent changes to:
+            - LLM responses being verified
+            - RAG pipeline (retrieval quality)
+            - Judge model configuration
+      
+      # Critical: Pass rate severely degraded
+      - alert: ULVSPassRateCritical
+        expr: ulvs_pass_rate < 0.5
+        for: 2m
+        labels:
+          severity: critical
+          service: ulvs
+        annotations:
+          summary: "ULVS verification pass rate is critically low"
+          description: |
+            Pass rate has dropped to {{ $value | printf "%.2f" }} (below 50%).
+            Immediate investigation required.
+      
+      # =======================================================================
+      # Latency Alerts
+      # =======================================================================
+      
+      # Warning: High latency
+      - alert: ULVSHighLatency
+        expr: |
+          histogram_quantile(0.95, 
+            rate(ulvs_verification_latency_seconds_bucket[5m])
+          ) > 30
+        for: 5m
+        labels:
+          severity: warning
+          service: ulvs
+        annotations:
+          summary: "ULVS verification latency is high"
+          description: |
+            95th percentile latency is {{ $value | printf "%.1f" }} seconds.
+            This may indicate:
+            - Ollama overload
+            - GPU resource constraints
+            - Network issues
+      
+      # Critical: Very high latency
+      - alert: ULVSCriticalLatency
+        expr: |
+          histogram_quantile(0.95, 
+            rate(ulvs_verification_latency_seconds_bucket[5m])
+          ) > 60
+        for: 2m
+        labels:
+          severity: critical
+          service: ulvs
+        annotations:
+          summary: "ULVS verification latency is critically high"
+          description: |
+            95th percentile latency is {{ $value | printf "%.1f" }} seconds.
+            Immediate investigation required.
+      
+      # =======================================================================
+      # Error Alerts
+      # =======================================================================
+      
+      # Error rate spike
+      - alert: ULVSErrorRate
+        expr: |
+          rate(ulvs_errors_total[5m]) / 
+          (rate(ulvs_verifications_total[5m]) + 0.001) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          service: ulvs
+        annotations:
+          summary: "ULVS error rate is elevated"
+          description: |
+            Error rate is {{ $value | printf "%.1f" }}% of verifications.
+            Check logs for error details.
+      
+      # =======================================================================
+      # Volume Alerts
+      # =======================================================================
+      
+      # No traffic (might indicate upstream issues)
+      - alert: ULVSNoTraffic
+        expr: |
+          rate(ulvs_verifications_total[15m]) == 0
+        for: 15m
+        labels:
+          severity: info
+          service: ulvs
+        annotations:
+          summary: "ULVS has received no verification requests"
+          description: |
+            No verifications in the last 15 minutes.
+            This may be expected (low traffic period) or indicate:
+            - Upstream service issues
+            - Network problems
+            - Client configuration errors
+
+  - name: ulvs_infrastructure
+    interval: 60s
+    rules:
+      # =======================================================================
+      # Ollama Health
+      # =======================================================================
+      
+      # Ollama not responding
+      - alert: OllamaDown
+        expr: up{job="ollama"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: ollama
+        annotations:
+          summary: "Ollama is not responding"
+          description: |
+            Ollama service is down. ULVS cannot perform verifications.
+            Check Ollama container status and logs.
+      
+      # =======================================================================
+      # Pushgateway Health
+      # =======================================================================
+      
+      - alert: PushgatewayDown
+        expr: up{job="pushgateway"} == 0
+        for: 2m
+        labels:
+          severity: warning
+          service: pushgateway
+        annotations:
+          summary: "Prometheus Pushgateway is not responding"
+          description: |
+            Pushgateway is down. Metrics collection may be affected.

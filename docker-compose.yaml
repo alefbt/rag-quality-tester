@@ -1,0 +1,117 @@
+# ULVS - Universal Local Verification Station
+# A stateless, generic Black Box LLM verification microservice
+# All services spin up together with: docker-compose up -d
+#
+# NOTE: This config assumes you have Ollama running locally on port 11434
+# If not, uncomment the ollama service section below.
+
+services:
+  # =============================================================================
+  # CORE: ULVS API (FastAPI Black Box)
+  # =============================================================================
+  ulvs-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ulvs-api
+    ports:
+      - "8080:8000"
+    environment:
+      # Use host.docker.internal to connect to local Ollama
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - OLLAMA_MODEL=llama3.2:latest
+      - OPIK_ENABLED=false
+      - PROMETHEUS_PUSHGATEWAY=http://pushgateway:9091
+      - LOG_LEVEL=INFO
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      pushgateway:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # =============================================================================
+  # OPTIONAL: Ollama (uncomment if not running locally)
+  # =============================================================================
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: ulvs-ollama
+  #   ports:
+  #     - "11435:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #     - ./modelfiles:/modelfiles
+  #   environment:
+  #     - OLLAMA_NUM_PARALLEL=4
+  #     - OLLAMA_MAX_LOADED_MODELS=1
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "curl -f http://localhost:11434/api/tags || exit 1"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+  #     start_period: 30s
+  #   restart: unless-stopped
+
+  # =============================================================================
+  # MONITORING: Prometheus + Grafana
+  # =============================================================================
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: ulvs-prometheus
+    ports:
+      - "9092:9090"
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./config/alerts.rules:/etc/prometheus/alerts.rules
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+    restart: unless-stopped
+
+  pushgateway:
+    image: prom/pushgateway:v1.7.0
+    container_name: ulvs-pushgateway
+    ports:
+      - "9093:9091"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: ulvs-grafana
+    ports:
+      - "3002:3000"
+    volumes:
+      - ./config/grafana/provisioning:/etc/grafana/provisioning
+      - ./config/grafana/dashboards:/var/lib/grafana/dashboards
+      - grafana_data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=ulvs_admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+# =============================================================================
+# VOLUMES
+# =============================================================================
+volumes:
+  prometheus_data:
+  grafana_data:
+  # ollama_data:  # Uncomment if using containerized Ollama
+
+# =============================================================================
+# NETWORKS
+# =============================================================================
+networks:
+  default:
+    name: ulvs-network
+    driver: bridge

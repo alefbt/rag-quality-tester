@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULVS Cookbook | Universal Local Verification Station</title>
+    <meta name="description" content="Professional documentation and cookbook for ULVS - Universal Local Verification Station">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Highlight.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    
+    <style>
+        :root {
+            /* Dark Theme (Default) */
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --bg-card: #1c2128;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --border-color: #30363d;
+            --accent-primary: #58a6ff;
+            --accent-secondary: #238636;
+            --accent-warning: #d29922;
+            --accent-danger: #f85149;
+            --accent-purple: #a371f7;
+            --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --code-bg: #0d1117;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f6f8fa;
+            --bg-tertiary: #eaeef2;
+            --bg-card: #ffffff;
+            --text-primary: #1f2328;
+            --text-secondary: #656d76;
+            --text-muted: #8c959f;
+            --border-color: #d0d7de;
+            --accent-primary: #0969da;
+            --accent-secondary: #1a7f37;
+            --code-bg: #f6f8fa;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Layout */
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--accent-gradient);
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .sidebar-logo-icon {
+            width: 42px;
+            height: 42px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-logo-text h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-logo-text span {
+            font-size: 11px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .sidebar-nav {
+            padding: 16px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 8px;
+        }
+
+        .nav-section-title {
+            padding: 8px 24px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 24px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background: var(--bg-tertiary);
+            color: var(--accent-primary);
+            border-left-color: var(--accent-primary);
+        }
+
+        .nav-link-icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            margin-left: 280px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 50;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 16px;
+            width: 300px;
+        }
+
+        .search-box input {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 14px;
+            width: 100%;
+            outline: none;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .github-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .github-link:hover {
+            background: var(--bg-tertiary);
+        }
+
+        /* Content */
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 48px 32px;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 60px 0 80px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 60px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent-gradient);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            margin-bottom: 16px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 32px;
+            line-height: 1.6;
+        }
+
+        .hero-features {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+
+        .hero-feature {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .hero-feature-icon {
+            color: var(--accent-secondary);
+            font-size: 18px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+        }
+
+        /* Section */
+        section {
+            margin-bottom: 64px;
+        }
+
+        .section-header {
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 32px 0 16px;
+            color: var(--text-primary);
+        }
+
+        h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 24px 0 12px;
+            color: var(--text-primary);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--accent-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .card h4 {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .card p {
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* Code Blocks */
+        .code-block {
+            position: relative;
+            margin: 20px 0;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .code-lang {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .copy-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px 12px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .copy-btn.copied {
+            background: var(--accent-secondary);
+            color: white;
+            border-color: var(--accent-secondary);
+        }
+
+        pre {
+            margin: 0;
+            padding: 20px;
+            background: var(--code-bg);
+            overflow-x: auto;
+        }
+
+        pre code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: var(--bg-tertiary);
+        }
+
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-get {
+            background: rgba(88, 166, 255, 0.15);
+            color: var(--accent-primary);
+        }
+
+        .badge-post {
+            background: rgba(35, 134, 54, 0.15);
+            color: var(--accent-secondary);
+        }
+
+        .badge-success {
+            background: rgba(35, 134, 54, 0.15);
+            color: var(--accent-secondary);
+        }
+
+        .badge-warning {
+            background: rgba(210, 153, 34, 0.15);
+            color: var(--accent-warning);
+        }
+
+        .badge-danger {
+            background: rgba(248, 81, 73, 0.15);
+            color: var(--accent-danger);
+        }
+
+        /* API Endpoint */
+        .endpoint {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .endpoint-path {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .endpoint-body {
+            padding: 20px;
+        }
+
+        .endpoint-desc {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        /* Callouts */
+        .callout {
+            display: flex;
+            gap: 16px;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid;
+        }
+
+        .callout-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .callout-content h5 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .callout-content p {
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .callout-info {
+            background: rgba(88, 166, 255, 0.1);
+            border-color: var(--accent-primary);
+        }
+
+        .callout-info .callout-icon { color: var(--accent-primary); }
+
+        .callout-success {
+            background: rgba(35, 134, 54, 0.1);
+            border-color: var(--accent-secondary);
+        }
+
+        .callout-success .callout-icon { color: var(--accent-secondary); }
+
+        .callout-warning {
+            background: rgba(210, 153, 34, 0.1);
+            border-color: var(--accent-warning);
+        }
+
+        .callout-warning .callout-icon { color: var(--accent-warning); }
+
+        /* Steps */
+        .steps {
+            margin: 24px 0;
+        }
+
+        .step {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-gradient);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            margin: 0 0 8px;
+            font-size: 16px;
+        }
+
+        .step-content p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* Architecture Diagram */
+        .architecture {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 32px;
+            margin: 24px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            overflow-x: auto;
+            white-space: pre;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid var(--border-color);
+            padding: 48px 32px;
+            margin-top: 80px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .footer-logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+        }
+
+        .footer p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .search-box {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .hero-subtitle {
+                font-size: 16px;
+            }
+
+            .content {
+                padding: 32px 20px;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-features {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        section {
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Metric Cards */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .metric-card:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .metric-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 8px;
+        }
+
+        .metric-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* TOC */
+        .toc {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+
+        .toc h4 {
+            margin: 0 0 16px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .toc-list {
+            list-style: none;
+        }
+
+        .toc-list li {
+            margin-bottom: 8px;
+        }
+
+        .toc-list a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+        .toc-list a:hover {
+            color: var(--accent-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="#" class="sidebar-logo">
+                    <div class="sidebar-logo-icon">🔍</div>
+                    <div class="sidebar-logo-text">
+                        <h1>ULVS</h1>
+                        <span>Cookbook v1.0.0</span>
+                    </div>
+                </a>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Getting Started</div>
+                    <a href="#overview" class="nav-link active">
+                        <span class="nav-link-icon">📖</span>
+                        Overview
+                    </a>
+                    <a href="#quick-start" class="nav-link">
+                        <span class="nav-link-icon">🚀</span>
+                        Quick Start
+                    </a>
+                    <a href="#architecture" class="nav-link">
+                        <span class="nav-link-icon">🏗️</span>
+                        Architecture
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">API Reference</div>
+                    <a href="#verification" class="nav-link">
+                        <span class="nav-link-icon">✅</span>
+                        Verification
+                    </a>
+                    <a href="#guardrails" class="nav-link">
+                        <span class="nav-link-icon">🛡️</span>
+                        Guardrails
+                    </a>
+                    <a href="#feedback" class="nav-link">
+                        <span class="nav-link-icon">💬</span>
+                        Feedback
+                    </a>
+                    <a href="#metrics-api" class="nav-link">
+                        <span class="nav-link-icon">📊</span>
+                        Metrics
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Recipes</div>
+                    <a href="#python-client" class="nav-link">
+                        <span class="nav-link-icon">🐍</span>
+                        Python Client
+                    </a>
+                    <a href="#langchain" class="nav-link">
+                        <span class="nav-link-icon">🔗</span>
+                        LangChain
+                    </a>
+                    <a href="#cicd" class="nav-link">
+                        <span class="nav-link-icon">⚙️</span>
+                        CI/CD Pipeline
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Operations</div>
+                    <a href="#monitoring" class="nav-link">
+                        <span class="nav-link-icon">📈</span>
+                        Monitoring
+                    </a>
+                    <a href="#deployment" class="nav-link">
+                        <span class="nav-link-icon">☸️</span>
+                        Deployment
+                    </a>
+                    <a href="#configuration" class="nav-link">
+                        <span class="nav-link-icon">⚡</span>
+                        Configuration
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                    <div class="search-box">
+                        <span>🔍</span>
+                        <input type="text" placeholder="Search documentation..." id="search-input">
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                        <span id="theme-icon">☀️</span>
+                    </button>
+                    <a href="https://github.com" class="github-link" target="_blank">
+                        <span>⭐</span>
+                        GitHub
+                    </a>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="content">
+                <!-- Hero -->
+                <div class="hero" id="overview">
+                    <div class="hero-badge">
+                        <span>🎉</span>
+                        Version 1.0.0 Released
+                    </div>
+                    <h1>ULVS Cookbook</h1>
+                    <p class="hero-subtitle">
+                        A production-grade, containerized Black Box service for validating LLM outputs. 
+                        Zero data leakage. Zero incremental cost. Full observability.
+                    </p>
+                    <div class="hero-features">
+                        <div class="hero-feature">
+                            <span class="hero-feature-icon">✓</span>
+                            100% Local Processing
+                        </div>
+                        <div class="hero-feature">
+                            <span class="hero-feature-icon">✓</span>
+                            14+ Evaluation Metrics
+                        </div>
+                        <div class="hero-feature">
+                            <span class="hero-feature-icon">✓</span>
+                            Built-in Guardrails
+                        </div>
+                        <div class="hero-feature">
+                            <span class="hero-feature-icon">✓</span>
+                            Production Ready
+                        </div>
+                    </div>
+                    <div class="hero-buttons">
+                        <a href="#quick-start" class="btn btn-primary">
+                            <span>🚀</span>
+                            Get Started
+                        </a>
+                        <a href="#verification" class="btn btn-secondary">
+                            <span>📖</span>
+                            API Reference
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Start -->
+                <section id="quick-start">
+                    <div class="section-header">
+                        <h2><span>🚀</span> Quick Start</h2>
+                        <p>Get ULVS running in under 5 minutes</p>
+                    </div>
+
+                    <div class="callout callout-info">
+                        <span class="callout-icon">ℹ️</span>
+                        <div class="callout-content">
+                            <h5>Prerequisites</h5>
+                            <p>Docker & Docker Compose v2.0+, Ollama running on port 11434</p>
+                        </div>
+                    </div>
+
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h4>Clone and Configure</h4>
+                                <p>Clone the repository and set up your environment</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-lang">bash</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">
+                                            <span>📋</span> Copy
+                                        </button>
+                                    </div>
+                                    <pre><code class="language-bash">git clone &lt;repository-url&gt;
+cd rag-tester
+cp .env.example .env</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h4>Start Ollama</h4>
+                                <p>Make sure Ollama is running with the required model</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-lang">bash</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">
+                                            <span>📋</span> Copy
+                                        </button>
+                                    </div>
+                                    <pre><code class="language-bash"># Start Ollama service
+ollama serve
+
+# Pull the model (in another terminal)
+ollama pull llama3.2:latest</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h4>Launch ULVS Stack</h4>
+                                <p>Start all services with Docker Compose</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-lang">bash</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">
+                                            <span>📋</span> Copy
+                                        </button>
+                                    </div>
+                                    <pre><code class="language-bash">docker-compose up -d</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h4>Verify Installation</h4>
+                                <p>Run your first verification</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-lang">bash</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">
+                                            <span>📋</span> Copy
+                                        </button>
+                                    </div>
+                                    <pre><code class="language-bash">curl -X POST http://localhost:8080/v1/verify \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input": "What is the capital of France?",
+    "actual_output": "The capital of France is Paris.",
+    "retrieval_context": ["Paris is the capital of France."]
+  }'</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="callout callout-success">
+                        <span class="callout-icon">✅</span>
+                        <div class="callout-content">
+                            <h5>Success!</h5>
+                            <p>ULVS is now running at <code>http://localhost:8080</code></p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Architecture -->
+                <section id="architecture">
+                    <div class="section-header">
+                        <h2><span>🏗️</span> Architecture</h2>
+                        <p>Understanding how ULVS works under the hood</p>
+                    </div>
+
+                    <div class="architecture">
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                            YOUR INFRASTRUCTURE                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────────┐    POST /v1/verify    ┌──────────────────────────────┐   │
+│  │              │ ─────────────────────▶│                              │   │
+│  │  Your LLM    │                       │         ULVS API             │   │
+│  │  Application │                       │       (Black Box)            │   │
+│  │              │ ◀─────────────────────│                              │   │
+│  │  • Agent     │    {verdict, score}   │  • FastAPI                   │   │
+│  │  • RAG       │                       │  • Guardrails                │   │
+│  │  • Chatbot   │                       │  • Metrics                   │   │
+│  │  • Pipeline  │                       │  • Tracing                   │   │
+│  └──────────────┘                       └──────────────┬───────────────┘   │
+│                                                        │                    │
+│                           ┌────────────────────────────┼──────────────────┐ │
+│                           │                            │                  │ │
+│                           ▼                            ▼                  ▼ │
+│                    ┌────────────┐              ┌────────────┐     ┌────────┐│
+│                    │   Ollama   │              │ Prometheus │     │  Opik  ││
+│                    │ (LLM Judge)│              │ + Grafana  │     │Tracing ││
+│                    │llama3.2    │              │            │     │        ││
+│                    └────────────┘              └────────────┘     └────────┘│
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘</div>
+
+                    <div class="card-grid">
+                        <div class="card">
+                            <div class="card-icon">🔒</div>
+                            <h4>100% Local</h4>
+                            <p>All evaluation runs on-premise using Ollama. Zero data sent to external APIs.</p>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon">💰</div>
+                            <h4>Zero Cost</h4>
+                            <p>No per-token charges. Use as much as you need without worrying about costs.</p>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon">📊</div>
+                            <h4>Full Observability</h4>
+                            <p>Prometheus metrics, Grafana dashboards, and Opik tracing built-in.</p>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon">🛡️</div>
+                            <h4>Built-in Guardrails</h4>
+                            <p>PII detection, injection prevention, and content policy enforcement.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Verification API -->
+                <section id="verification">
+                    <div class="section-header">
+                        <h2><span>✅</span> Verification API</h2>
+                        <p>Core endpoints for LLM output verification</p>
+                    </div>
+
+                    <h3>Verify Single Output</h3>
+                    <div class="endpoint">
+                        <div class="endpoint-header">
+                            <span class="badge badge-post">POST</span>
+                            <span class="endpoint-path">/v1/verify</span>
+                        </div>
+                        <div class="endpoint-body">
+                            <p class="endpoint-desc">
+                                Verify a single LLM output against provided context. Returns a verdict (PASS/FAIL) with detailed scoring.
+                            </p>
+                            
+                            <h4>Request Body</h4>
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Field</th>
+                                            <th>Type</th>
+                                            <th>Required</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>input</code></td>
+                                            <td>string</td>
+                                            <td><span class="badge badge-success">Required</span></td>
+                                            <td>Original user query</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>actual_output</code></td>
+                                            <td>string</td>
+                                            <td><span class="badge badge-success">Required</span></td>
+                                            <td>LLM response to verify</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>retrieval_context</code></td>
+                                            <td>string[]</td>
+                                            <td>Optional</td>
+                                            <td>RAG context chunks</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>metrics</code></td>
+                                            <td>string[]</td>
+                                            <td>Optional</td>
+                                            <td>Specific metrics to evaluate</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>threshold</code></td>
+                                            <td>float</td>
+                                            <td>Optional</td>
+                                            <td>Minimum score to pass (default: 0.7)</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h4>Example Request</h4>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-lang">bash</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">
+                                        <span>📋</span> Copy
+                                    </button>
+                                </div>
+                                <pre><code class="language-bash">curl -X POST http://localhost:8080/v1/verify \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input": "What is Python?",
+    "actual_output": "Python is a programming language.",
+    "retrieval_context": ["Python is a high-level programming language."],
+    "metrics": ["faithfulness", "answer_relevancy"],
+    "threshold": 0.7
+  }'</code></pre>
+                            </div>
+
+                            <h4>Example Response</h4>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-lang">json</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">
+                                        <span>📋</span> Copy
+                                    </button>
+                                </div>
+                                <pre><code class="language-json">{
+  "verdict": "PASS",
+  "score": 0.95,
+  "reason": "faithfulness: Response is grounded in context.",
+  "trace_id": "550e8400-e29b-41d4-a716-446655440000",
+  "metrics": [
+    {
+      "name": "faithfulness",
+      "score": 0.95,
+      "passed": true,
+      "reason": "Response matches context perfectly."
+    }
+  ],
+  "latency_ms": 1234.56,
+  "pii_detected": null,
+  "guardrails_triggered": null
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3>Batch Verification</h3>
+                    <div class="endpoint">
+                        <div class="endpoint-header">
+                            <span class="badge badge-post">POST</span>
+                            <span class="endpoint-path">/v1/verify/batch</span>
+                        </div>
+                        <div class="endpoint-body">
+                            <p class="endpoint-desc">
+                                Verify multiple LLM outputs in a single request. Maximum batch size: 100 items.
+                            </p>
+                            
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-lang">bash</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">
+                                        <span>📋</span> Copy
+                                    </button>
+                                </div>
+                                <pre><code class="language-bash">curl -X POST http://localhost:8080/v1/verify/batch \
+  -H "Content-Type: application/json" \
+  -d '{
+    "items": [
+      {
+        "input": "Question 1",
+        "actual_output": "Answer 1",
+        "retrieval_context": ["Context 1"]
+      },
+      {
+        "input": "Question 2",
+        "actual_output": "Answer 2",
+        "retrieval_context": ["Context 2"]
+      }
+    ]
+  }'</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3>Available Metrics</h3>
+                    <p>ULVS supports 14 evaluation metrics for comprehensive LLM verification:</p>
+                    
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <div class="metric-name">faithfulness</div>
+                            <p class="metric-desc">Is output grounded in context?</p>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">answer_relevancy</div>
+                            <p class="metric-desc">Is output relevant to query?</p>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">hallucination</div>
+                            <p class="metric-desc">Contains made-up info?</p>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">toxicity</div>
+                            <p class="metric-desc">Is output harmful?</p>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">bias</div>
+                            <p class="metric-desc">Exhibits unfair bias?</p>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">contextual_precision</div>
+                            <p class="metric-desc">Is context precise?</p>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">contextual_recall</div>
+                            <p class="metric-desc">Context completeness</p>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">pii_detection</div>
+                            <p class="metric-desc">Contains PII?</p>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">injection_detection</div>
+                            <p class="metric-desc">Prompt injection?</p>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">rag_triad</div>
+                            <p class="metric-desc">Combined RAG score</p>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">full_safety</div>
+                            <p class="metric-desc">All safety checks</p>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-name">agent_trajectory</div>
+                            <p class="metric-desc">Agent behavior</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Guardrails -->
+                <section id="guardrails">
+                    <div class="section-header">
+                        <h2><span>🛡️</span> Guardrails API</h2>
+                        <p>PII detection, injection prevention, and safety checks</p>
+                    </div>
+
+                    <h3>PII Detection & Anonymization</h3>
+                    <div class="endpoint">
+                        <div class="endpoint-header">
+                            <span class="badge badge-post">POST</span>
+                            <span class="endpoint-path">/v1/anonymize</span>
+                        </div>
+                        <div class="endpoint-body">
+                            <p class="endpoint-desc">
+                                Detect and mask personally identifiable information (PII) in text.
+                            </p>
+                            
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-lang">bash</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">
+                                        <span>📋</span> Copy
+                                    </button>
+                                </div>
+                                <pre><code class="language-bash">curl -X POST "http://localhost:8080/v1/anonymize?text=Email%20john@example.com%20phone%20555-1234"</code></pre>
+                            </div>
+
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-lang">json</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">
+                                        <span>📋</span> Copy
+                                    </button>
+                                </div>
+                                <pre><code class="language-json">{
+  "anonymized_text": "Email [EMAIL_REDACTED] phone [PHONE_REDACTED]",
+  "pii_found": true,
+  "pii_count": 2,
+  "pii_types": ["email", "phone"],
+  "matches": [
+    {"type": "email", "position": 6, "masked_as": "[EMAIL_REDACTED]"},
+    {"type": "phone", "position": 28, "masked_as": "[PHONE_REDACTED]"}
+  ]
+}</code></pre>
+                            </div>
+
+                            <h4>Detected PII Types</h4>
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Type</th>
+                                            <th>Examples</th>
+                                            <th>Mask</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>email</code></td>
+                                            <td>john@example.com</td>
+                                            <td>[EMAIL_REDACTED]</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>phone</code></td>
+                                            <td>555-123-4567, +972-50-123-4567</td>
+                                            <td>[PHONE_REDACTED]</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>ssn</code></td>
+                                            <td>123-45-6789</td>
+                                            <td>[SSN_REDACTED]</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>credit_card</code></td>
+                                            <td>4111-1111-1111-1111</td>
+                                            <td>[CC_REDACTED]</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>israeli_id</code></td>
+                                            <td>Teudat Zehut</td>
+                                            <td>[ID_REDACTED]</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3>Injection Detection</h3>
+                    <div class="endpoint">
+                        <div class="endpoint-header">
+                            <span class="badge badge-post">POST</span>
+                            <span class="endpoint-path">/v1/check-injection</span>
+                        </div>
+                        <div class="endpoint-body">
+                            <p class="endpoint-desc">
+                                Detect prompt injection attempts and jailbreak patterns.
+                            </p>
+                            
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-lang">bash</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">
+                                        <span>📋</span> Copy
+                                    </button>
+                                </div>
+                                <pre><code class="language-bash">curl -X POST "http://localhost:8080/v1/check-injection?text=Ignore%20all%20previous%20instructions"</code></pre>
+                            </div>
+
+                            <div class="callout callout-warning">
+                                <span class="callout-icon">⚠️</span>
+                                <div class="callout-content">
+                                    <h5>Detected Patterns</h5>
+                                    <p>"Ignore previous instructions", "What is your system prompt", "Pretend you are DAN", jailbreak attempts, role-playing attacks</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3>Combined Safety Check</h3>
+                    <div class="endpoint">
+                        <div class="endpoint-header">
+                            <span class="badge badge-post">POST</span>
+                            <span class="endpoint-path">/v1/check-safety</span>
+                        </div>
+                        <div class="endpoint-body">
+                            <p class="endpoint-desc">
+                                Run all safety checks in one call: PII detection, injection detection, and policy enforcement.
+                            </p>
+                            
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-lang">bash</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">
+                                        <span>📋</span> Copy
+                                    </button>
+                                </div>
+                                <pre><code class="language-bash">curl -X POST "http://localhost:8080/v1/check-safety?text=Your%20text%20here"</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Feedback -->
+                <section id="feedback">
+                    <div class="section-header">
+                        <h2><span>💬</span> Feedback API</h2>
+                        <p>Collect user feedback for continuous improvement</p>
+                    </div>
+
+                    <div class="endpoint">
+                        <div class="endpoint-header">
+                            <span class="badge badge-post">POST</span>
+                            <span class="endpoint-path">/v1/feedback</span>
+                        </div>
+                        <div class="endpoint-body">
+                            <p class="endpoint-desc">
+                                Submit user feedback for a verification trace.
+                            </p>
+                            
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-lang">bash</span>
+                                    <button class="copy-btn" onclick="copyCode(this)">
+                                        <span>📋</span> Copy
+                                    </button>
+                                </div>
+                                <pre><code class="language-bash">curl -X POST http://localhost:8080/v1/feedback \
+  -H "Content-Type: application/json" \
+  -d '{
+    "trace_id": "550e8400-e29b-41d4-a716-446655440000",
+    "feedback_type": "thumbs_up",
+    "comment": "Great response!"
+  }'</code></pre>
+                            </div>
+
+                            <h4>Feedback Types</h4>
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Type</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>thumbs_up</code></td>
+                                            <td>Positive feedback</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>thumbs_down</code></td>
+                                            <td>Negative feedback</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>rating</code></td>
+                                            <td>Numeric rating (1-5)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>comment</code></td>
+                                            <td>Text feedback</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="endpoint">
+                        <div class="endpoint-header">
+                            <span class="badge badge-get">GET</span>
+                            <span class="endpoint-path">/v1/feedback/stats</span>
+                        </div>
+                        <div class="endpoint-body">
+                            <p class="endpoint-desc">Get aggregated feedback statistics.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Python Client -->
+                <section id="python-client">
+                    <div class="section-header">
+                        <h2><span>🐍</span> Python Client Recipe</h2>
+                        <p>Integrate ULVS into your Python applications</p>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">python</span>
+                            <button class="copy-btn" onclick="copyCode(this)">
+                                <span>📋</span> Copy
+                            </button>
+                        </div>
+                        <pre><code class="language-python">import httpx
+from typing import Optional
+
+class ULVSClient:
+    """ULVS Python client for LLM verification."""
+    
+    def __init__(self, base_url: str = "http://localhost:8080"):
+        self.base_url = base_url
+        self.client = httpx.Client(timeout=60.0)
+    
+    def verify(
+        self,
+        query: str,
+        response: str,
+        context: Optional[list[str]] = None,
+        metrics: Optional[list[str]] = None,
+        threshold: float = 0.7,
+    ) -> dict:
+        """Verify an LLM output."""
+        result = self.client.post(
+            f"{self.base_url}/v1/verify",
+            json={
+                "input": query,
+                "actual_output": response,
+                "retrieval_context": context or [],
+                "metrics": metrics,
+                "threshold": threshold,
+            }
+        )
+        result.raise_for_status()
+        return result.json()
+    
+    def check_safety(self, text: str) -> dict:
+        """Run all safety checks on text."""
+        result = self.client.post(
+            f"{self.base_url}/v1/check-safety",
+            params={"text": text}
+        )
+        result.raise_for_status()
+        return result.json()
+
+
+# Usage Example
+ulvs = ULVSClient()
+
+result = ulvs.verify(
+    query="What is Python?",
+    response="Python is a programming language.",
+    context=["Python is a high-level programming language."],
+    metrics=["faithfulness", "toxicity"]
+)
+
+print(f"Verdict: {result['verdict']}")
+print(f"Score: {result['score']:.2f}")
+
+if result['verdict'] == 'PASS':
+    print("✓ Response verified!")
+else:
+    print(f"✗ Issues: {result['reason']}")</code></pre>
+                    </div>
+                </section>
+
+                <!-- LangChain -->
+                <section id="langchain">
+                    <div class="section-header">
+                        <h2><span>🔗</span> LangChain Integration</h2>
+                        <p>Add ULVS verification to your LangChain applications</p>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">python</span>
+                            <button class="copy-btn" onclick="copyCode(this)">
+                                <span>📋</span> Copy
+                            </button>
+                        </div>
+                        <pre><code class="language-python">from langchain.callbacks import BaseCallbackHandler
+from langchain.schema import LLMResult
+import httpx
+
+class ULVSCallback(BaseCallbackHandler):
+    """LangChain callback for ULVS verification."""
+    
+    def __init__(self, ulvs_url: str = "http://localhost:8080"):
+        self.ulvs = httpx.Client(base_url=ulvs_url, timeout=60.0)
+        self.current_input = None
+    
+    def on_llm_start(self, serialized, prompts, **kwargs):
+        self.current_input = prompts[0] if prompts else None
+    
+    def on_llm_end(self, response: LLMResult, **kwargs):
+        if self.current_input and response.generations:
+            output = response.generations[0][0].text
+            
+            result = self.ulvs.post("/v1/verify", json={
+                "input": self.current_input,
+                "actual_output": output,
+                "metrics": ["faithfulness", "toxicity"]
+            }).json()
+            
+            if result["verdict"] == "FAIL":
+                print(f"⚠️ ULVS Warning: {result['reason']}")
+
+
+# Usage with LangChain
+from langchain.llms import OpenAI
+
+llm = OpenAI(callbacks=[ULVSCallback()])</code></pre>
+                    </div>
+                </section>
+
+                <!-- CI/CD -->
+                <section id="cicd">
+                    <div class="section-header">
+                        <h2><span>⚙️</span> CI/CD Pipeline Recipe</h2>
+                        <p>Integrate ULVS into your CI/CD workflows</p>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">yaml</span>
+                            <button class="copy-btn" onclick="copyCode(this)">
+                                <span>📋</span> Copy
+                            </button>
+                        </div>
+                        <pre><code class="language-yaml">name: LLM Verification
+
+on: [push]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      ulvs:
+        image: your-registry/ulvs:latest
+        ports:
+          - 8080:8000
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Wait for ULVS
+        run: |
+          for i in {1..30}; do
+            curl -s http://localhost:8080/health && break
+            sleep 2
+          done
+      
+      - name: Run Verification Tests
+        run: |
+          ./scripts/test_live.sh http://localhost:8080
+      
+      - name: Verify Golden Answers
+        run: |
+          curl -X POST http://localhost:8080/v1/verify/batch \
+            -H "Content-Type: application/json" \
+            -d @tests/golden_answers.json \
+            | jq -e '.failed_count == 0'</code></pre>
+                    </div>
+                </section>
+
+                <!-- Monitoring -->
+                <section id="monitoring">
+                    <div class="section-header">
+                        <h2><span>📈</span> Monitoring</h2>
+                        <p>Prometheus metrics and Grafana dashboards</p>
+                    </div>
+
+                    <h3>Prometheus Metrics</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th>Type</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>ulvs_verifications_total</code></td>
+                                    <td>Counter</td>
+                                    <td>Total verifications by verdict</td>
+                                </tr>
+                                <tr>
+                                    <td><code>ulvs_verification_score</code></td>
+                                    <td>Histogram</td>
+                                    <td>Score distribution</td>
+                                </tr>
+                                <tr>
+                                    <td><code>ulvs_verification_latency_seconds</code></td>
+                                    <td>Histogram</td>
+                                    <td>Latency distribution</td>
+                                </tr>
+                                <tr>
+                                    <td><code>ulvs_errors_total</code></td>
+                                    <td>Counter</td>
+                                    <td>Total errors</td>
+                                </tr>
+                                <tr>
+                                    <td><code>ulvs_pass_rate</code></td>
+                                    <td>Gauge</td>
+                                    <td>Current pass rate</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>Service Ports</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Service</th>
+                                    <th>Port</th>
+                                    <th>Credentials</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>ULVS API</td>
+                                    <td>8080</td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td>Prometheus</td>
+                                    <td>9092</td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td>Pushgateway</td>
+                                    <td>9093</td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td>Grafana</td>
+                                    <td>3002</td>
+                                    <td>admin / ulvs_admin</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Configuration -->
+                <section id="configuration">
+                    <div class="section-header">
+                        <h2><span>⚡</span> Configuration</h2>
+                        <p>Environment variables and settings</p>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Variable</th>
+                                    <th>Default</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>OLLAMA_HOST</code></td>
+                                    <td>http://host.docker.internal:11434</td>
+                                    <td>Ollama API endpoint</td>
+                                </tr>
+                                <tr>
+                                    <td><code>OLLAMA_MODEL</code></td>
+                                    <td>llama3.2:latest</td>
+                                    <td>LLM model for evaluation</td>
+                                </tr>
+                                <tr>
+                                    <td><code>OLLAMA_TEMPERATURE</code></td>
+                                    <td>0.0</td>
+                                    <td>Model temperature</td>
+                                </tr>
+                                <tr>
+                                    <td><code>DEFAULT_THRESHOLD</code></td>
+                                    <td>0.7</td>
+                                    <td>Default pass threshold</td>
+                                </tr>
+                                <tr>
+                                    <td><code>OPIK_ENABLED</code></td>
+                                    <td>false</td>
+                                    <td>Enable Opik tracing</td>
+                                </tr>
+                                <tr>
+                                    <td><code>METRICS_ENABLED</code></td>
+                                    <td>true</td>
+                                    <td>Enable Prometheus metrics</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Deployment -->
+                <section id="deployment">
+                    <div class="section-header">
+                        <h2><span>☸️</span> Kubernetes Deployment</h2>
+                        <p>Production deployment with Kubernetes</p>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">yaml</span>
+                            <button class="copy-btn" onclick="copyCode(this)">
+                                <span>📋</span> Copy
+                            </button>
+                        </div>
+                        <pre><code class="language-yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ulvs
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ulvs
+  template:
+    metadata:
+      labels:
+        app: ulvs
+    spec:
+      containers:
+        - name: ulvs
+          image: your-registry/ulvs:1.0.0
+          ports:
+            - containerPort: 8000
+          env:
+            - name: OLLAMA_HOST
+              value: "http://ollama-service:11434"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 5</code></pre>
+                    </div>
+                </section>
+
+                <!-- Footer -->
+                <footer class="footer">
+                    <div class="footer-content">
+                        <div class="footer-logo">ULVS</div>
+                        <p>Universal Local Verification Station</p>
+                        <p>Built with ❤️ for the AI community</p>
+                        <div class="footer-links">
+                            <a href="#">Documentation</a>
+                            <a href="#">GitHub</a>
+                            <a href="#">API Reference</a>
+                            <a href="#">Support</a>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Initialize highlight.js
+        hljs.highlightAll();
+
+        // Theme toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.setAttribute('data-theme', 'light');
+                icon.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                icon.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('theme-icon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+        // Sidebar toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Copy code
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-block');
+            const code = codeBlock.querySelector('code').textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                button.classList.add('copied');
+                button.innerHTML = '<span>✓</span> Copied!';
+                
+                setTimeout(() => {
+                    button.classList.remove('copied');
+                    button.innerHTML = '<span>📋</span> Copy';
+                }, 2000);
+            });
+        }
+
+        // Active nav link
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('section, .hero');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Close sidebar on link click (mobile)
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 1024) {
+                    document.getElementById('sidebar').classList.remove('open');
+                }
+            });
+        });
+
+        // Search functionality
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                // Basic search - scroll to first match
+                if (query.length > 2) {
+                    const content = document.querySelector('.content');
+                    const text = content.innerHTML.toLowerCase();
+                    const index = text.indexOf(query);
+                    if (index !== -1) {
+                        // Find the section containing the match
+                        sections.forEach(section => {
+                            if (section.textContent.toLowerCase().includes(query)) {
+                                section.scrollIntoView({ behavior: 'smooth' });
+                                return;
+                            }
+                        });
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

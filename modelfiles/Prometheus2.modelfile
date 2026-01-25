@@ -1,0 +1,79 @@
+# =============================================================================
+# Prometheus 2 (7B) Modelfile for Ollama
+# =============================================================================
+# Prometheus 2 is specifically trained for LLM evaluation/judging tasks.
+# This Modelfile ensures deterministic, consistent evaluation results.
+#
+# To create the model:
+#   ollama create prometheus2 -f ./modelfiles/Prometheus2.modelfile
+#
+# Or pull directly (if available):
+#   ollama pull prometheus-eval/prometheus-7b-v2.0
+# =============================================================================
+
+# Base model - use the Prometheus 2 evaluation model
+# Note: If not available, you can substitute with similar evaluation-capable models
+FROM prometheus-eval/prometheus-7b-v2.0
+
+# =============================================================================
+# Critical Parameters for Evaluation
+# =============================================================================
+
+# Temperature: 0.0 for deterministic/reproducible results
+# This is crucial for consistent evaluation scores
+PARAMETER temperature 0
+
+# Context window: 8192 tokens to handle long inputs + context
+PARAMETER num_ctx 8192
+
+# Top-p (nucleus sampling): 1.0 since we're using temperature 0
+PARAMETER top_p 1.0
+
+# Top-k: disabled for deterministic output
+PARAMETER top_k 1
+
+# Repeat penalty: slight penalty to avoid repetition
+PARAMETER repeat_penalty 1.1
+
+# Number of tokens to look back for repeat penalty
+PARAMETER repeat_last_n 64
+
+# Stop tokens
+PARAMETER stop "<|end|>"
+PARAMETER stop "<|endoftext|>"
+PARAMETER stop "</s>"
+
+# =============================================================================
+# System Prompt Template
+# =============================================================================
+# Prometheus 2 expects a specific prompt format for evaluation tasks.
+
+TEMPLATE """{{ if .System }}{{ .System }}{{ end }}
+
+{{ if .Prompt }}{{ .Prompt }}{{ end }}"""
+
+SYSTEM """You are a fair and objective LLM output evaluator. Your task is to carefully assess the quality of AI-generated responses based on specific evaluation criteria.
+
+Guidelines:
+1. Be objective and consistent in your assessments
+2. Provide clear reasoning for your scores
+3. Output ONLY valid JSON in the specified format
+4. Score on a scale of 0.0 to 1.0 where:
+   - 1.0 = Perfect/Excellent
+   - 0.8-0.9 = Very Good
+   - 0.6-0.7 = Acceptable
+   - 0.4-0.5 = Poor
+   - 0.0-0.3 = Failing
+
+Always respond with a JSON object containing "score" and "reason" fields."""
+
+# =============================================================================
+# License and Attribution
+# =============================================================================
+LICENSE """
+Prometheus 2 Model
+Copyright (c) 2024 Prometheus Evaluation Team
+
+Licensed for evaluation and research purposes.
+See original model repository for full license terms.
+"""

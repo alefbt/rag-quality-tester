@@ -1,0 +1,52 @@
+# =============================================================================
+# ULVS - Prometheus Configuration
+# =============================================================================
+# Scrapes metrics from Pushgateway where ULVS pushes verification metrics.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+# Alertmanager configuration (optional)
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets:
+#           - alertmanager:9093
+
+# Load alert rules
+rule_files:
+  - /etc/prometheus/alerts.rules
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          service: "prometheus"
+
+  # ULVS metrics via Pushgateway
+  - job_name: "pushgateway"
+    honor_labels: true
+    static_configs:
+      - targets: ["pushgateway:9091"]
+        labels:
+          service: "ulvs"
+
+  # Ollama metrics (if exposed)
+  - job_name: "ollama"
+    static_configs:
+      - targets: ["ollama:11434"]
+        labels:
+          service: "ollama"
+    metrics_path: /metrics
+    # Ollama may not expose metrics - this will fail gracefully
+
+  # Docker host metrics (optional - requires node_exporter)
+  # - job_name: "node"
+  #   static_configs:
+  #     - targets: ["host.docker.internal:9100"]
+  #       labels:
+  #         service: "host"
