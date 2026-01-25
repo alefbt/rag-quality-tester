@@ -100,3 +100,37 @@ uv run python -m pytest
 # or
 PYTHONPATH=. uv run pytest
 \`\`\`
+
+## Contributing: Adding New KPIs
+
+To add a new Key Performance Indicator (KPI), you must:
+
+1.  Create a new class that inherits from the \`KPI\` Abstract Base Class, defined in \`src/kpi/KPI.py\`.
+2.  Implement the \`evaluate\` method, which takes a \`SemanticTest\` and \`SemanticTestEndpointAnswer\` and returns a \`SemanticTestResult\`.
+
+### Example: SimpleTextMatchKPI
+
+The base class structure and a simple implementation are shown below:
+
+\`\`\`python
+# From src/kpi/KPI.py
+
+from abc import ABC
+from src.ragTests import SemanticTest, SemanticTestEndpointAnswer, SemanticTestResult
+
+class KPI(ABC):
+    def evaluate(self, test: SemanticTest, endpointAnswer: SemanticTestEndpointAnswer) -> SemanticTestResult:
+        raise NotImplementedError()
+
+class SimpleTextMatchKPI(KPI):
+    def evaluate(self, test: SemanticTest, endpointAnswer: SemanticTestEndpointAnswer) -> SemanticTestResult:
+        score = 1.0 if test.realAnswer.strip().lower() == endpointAnswer.endpointAnswer.strip().lower() else 0.0
+        details = "Exact match" if score == 1.0 else "No match"
+
+        return SemanticTestResult(
+            is_answer_passed=score == 1.0,
+            test=test,
+            score=score,
+            details=details
+        )
+\`\`\`
