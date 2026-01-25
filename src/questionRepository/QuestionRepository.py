@@ -1,5 +1,5 @@
 from abc import ABC
-from src.ragTests.SymanticTests import SemanticTest
+from src.ragTests.SemanticTests import SemanticTest
 
 
 class QuestionRepository(ABC):

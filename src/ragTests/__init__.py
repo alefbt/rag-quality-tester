@@ -1,1 +1,1 @@
-from .SymanticTests import *
+from .SemanticTests import *

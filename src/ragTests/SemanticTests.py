@@ -2,16 +2,17 @@ from dataclasses import dataclass
 from typing import Optional
 
 
-
 @dataclass
 class SemanticTest:
     question: str
     realAnswer: str
 
+
 @dataclass
 class SemanticTestEndpointAnswer:
     test: SemanticTest
-    endpointAnswer: str
+    endpointAnswer: Optional[str]
+
 
 # @abs
 # class KPI:
