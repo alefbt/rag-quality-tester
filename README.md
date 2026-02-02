@@ -6,13 +6,13 @@ This project evaluates RAG systems as a blackbox.
 This project uses Python 3.12+ and \`uv\` for dependency management.
 
 1. **Install Dependencies:**
-   \`\`\`bash
+   ```bash
    uv sync
-   \`\`\`
+   ```
 2. **Activate Environment:**
-   \`\`\`bash
+   ```bash
    source .venv/bin/activate
-   \`\`\`
+   ```
 
 ## Testing
 
@@ -21,18 +21,18 @@ This project uses Python 3.12+ and \`uv\` for dependency management.
 #### 1. Ground-Truth Questions (\`tests/config/ground-truth-questions.yml\`)
 This file defines the questions and their expected real answers.
 
-\`\`\`yaml
+```yaml
 quest-paris:
   question: "What is the capital of France?"
   realAnswer: "Paris"
 
 # etc...
-\`\`\`
+```
 
 #### 2. Endpoint Configuration (\`tests/config/endpoints.yml\`)
 This file defines the endpoints to be tested. The \`dummy\` endpoint serves as a stub for simulation.
 
-\`\`\`yaml
+```yaml
 endpoints:
   dummy:
     type: dummy
@@ -42,7 +42,7 @@ endpoints:
           answer: "Paris"
         - question: "What is 2 + 2?"
           answer: "4"
-\`\`\`
+```
 
 ### Workflow
 
@@ -59,7 +59,7 @@ The testing workflow involves three main steps:
 
 This example demonstrates how to set up the test environment, query the dummy endpoint, and evaluate the result using \`SimpleTextMatchKPI\`.
 
-\`\`\`python
+```python
 import unittest
 from pathlib import Path
 
@@ -89,17 +89,17 @@ class TestEndpointLocal(unittest.TestCase):
         self.assertEqual(kpi_evaluation.is_answer_passed, True)
         self.assertGreaterEqual(kpi_evaluation.score, 0.8)
 
-\`\`\`
+```
 
 ### Running Tests
 
 Run all tests using \`pytest\` via \`uv run\`:
 
-\`\`\`bash
+```bash
 uv run python -m pytest
 # or
 PYTHONPATH=. uv run pytest
-\`\`\`
+```
 
 ## Contributing: Adding New KPIs
 
@@ -112,7 +112,7 @@ To add a new Key Performance Indicator (KPI), you must:
 
 The base class structure and a simple implementation are shown below:
 
-\`\`\`python
+```python
 # From src/kpi/KPI.py
 
 from abc import ABC
@@ -133,4 +133,4 @@ class SimpleTextMatchKPI(KPI):
             score=score,
             details=details
         )
-\`\`\`
+```
